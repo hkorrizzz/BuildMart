@@ -19,7 +19,7 @@ export class ProductsService {
 
     if (search) {
       qb.andWhere('(LOWER(product.title) LIKE LOWER(:search) OR LOWER(product.description) LIKE LOWER(:search))', {
-        search: % + \ + %,
+        search: `%${search}%`,
       });
     }
 
@@ -35,7 +35,7 @@ export class ProductsService {
       qb.andWhere('product.rating >= :min_rating', { min_rating });
     }
 
-    qb.orderBy(product. + \, order.toUpperCase() as 'ASC' | 'DESC');
+        qb.orderBy(`product.${sort_by}`, order.toUpperCase() as 'ASC' | 'DESC');
     qb.skip(skip).take(limit);
 
     const [items, total] = await qb.getManyAndCount();

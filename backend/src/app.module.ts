@@ -8,6 +8,7 @@ import { Product } from './entities/product.entity';
 import { Cart } from './entities/cart.entity';
 import { CartItem } from './entities/cart-item.entity';
 import { PromoCode } from './entities/promo-code.entity';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -22,9 +23,10 @@ import { PromoCode } from './entities/promo-code.entity';
         database: process.env.DB_NAME,
         entities: [User, Product, Cart, CartItem, PromoCode],
         autoLoadEntities: true,
-        synchronize: false, 
+        synchronize: false,
       }),
     }),
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
