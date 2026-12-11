@@ -88,8 +88,15 @@ export const CartPage = () => {
 
     const applyPromoCode = () => {
     const alreadyApplied = JSON.parse(localStorage.getItem("promoApplied"));
+
+    if (promoCode.trim() === "") {
+        setDiscount(0);
+        setPromoMessage("Введите промокод");
+        localStorage.removeItem("promoApplied");
+        return;
+    }
     
-    if (promoCode === "SAVE10") {
+    if (promoCode.trim() === "SAVE10") {
         if (alreadyApplied) {
             setPromoMessage("Промокод уже был применён ранее");
             return;
@@ -109,9 +116,9 @@ export const CartPage = () => {
     };
 
     const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const discountAmount = subtotal * discount;
-    const tax = (subtotal - discountAmount) * 0.08;
-    const total = subtotal - discountAmount + tax;
+    const tax = (subtotal) * 0.08;
+    const discountAmount = (subtotal+tax) * discount;
+    const total = (subtotal+tax) - discountAmount;
 
     return (    
         <>
