@@ -24,6 +24,9 @@ import { CacheModule } from './cache/cache.module';
         username: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
         database: process.env.DB_NAME,
+        ssl: process.env.DB_HOST?.includes('neon.tech')
+          ? { rejectUnauthorized: false }
+          : false,
         entities: [User, Product, Cart, CartItem, PromoCode],
         autoLoadEntities: true,
         synchronize: false,
