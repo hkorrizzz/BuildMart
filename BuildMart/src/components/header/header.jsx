@@ -156,6 +156,7 @@ export const Header = () => {
                 </form>
 
                 <div className="actions">
+                    
                     {user ? (
                         <div className="user-block">
                             <span className="user-email">{user.email}</span>
@@ -164,10 +165,14 @@ export const Header = () => {
                     ) : (
                         <Link to="/login" className="login-link">Войти</Link>
                     )}
+                    {user && user.role === 'admin' && (
+                        <Link to="/admin" className="login-link">Админ</Link>
+                    )}
                     <Link to="/cart">
                         <LuShoppingCart className="cart-icon" />
                         <span>{cartCount}</span>
                     </Link>
+                    
                     <LuMenu
                         className="menu-icon hide"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
