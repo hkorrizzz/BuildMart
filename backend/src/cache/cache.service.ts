@@ -5,35 +5,36 @@ import { createHash } from 'crypto';
 @Injectable()
 export class CacheService implements OnModuleDestroy {
   private readonly redis: Redis;
-  private readonly isEnabled: boolean;
+  private isEnabled: boolean = true;
 
   constructor() {
-    const host = process.env.REDIS_HOST || 'localhost';
-    const port = parseInt(process.env.REDIS_PORT || '6379', 10);
-    const password = process.env.REDIS_PASSWORD;
+    const redisUrl = process.env.REDIS_URL;
 
-    // Если на Render и Redis не подключён — отключаем кэш, но не падаем
-    this.isEnabled = process.env.NODE_ENV !== 'production' || host !== 'localhost';
-
-    this.redis = new Redis({
-      host,
-      port,
-      password,
+    const options = {
       lazyConnect: true,
-      retryStrategy: (times) => (times > 3 ? null : 500),
-    });
+      retryStrategy: (times: number) => (times > 3 ? null : 500),
+    };
 
-    this.redis.on('error', (err) => {
-      // Не падаем, просто логируем
-      console.warn('[CacheService] Redis error (cached skipped):', err.message);
-    });
-
-    if (this.isEnabled) {
-      this.redis.connect().catch(() => {
-        console.warn('[CacheService] Redis not available, cache disabled');
-        (this as any).isEnabled = false;
+    if (redisUrl) {
+      
+      this.redis = new Redis(redisUrl, options);
+    } else {
+      
+      this.redis = new Redis({
+        host: process.env.REDIS_HOST || 'localhost',
+        port: parseInt(process.env.REDIS_PORT || '6379', 10),
+        ...options,
       });
     }
+
+    this.redis.on('error', (err) => {
+      console.warn('[CacheService] Redis error:', err.message);
+    });
+
+    this.redis.connect().catch(() => {
+      console.warn('[CacheService] Redis not available, cache disabled');
+      this.isEnabled = false;
+    });
   }
 
   private makeKey(prefix: string, payload: unknown): string {
@@ -60,7 +61,7 @@ export class CacheService implements OnModuleDestroy {
       const key = this.makeKey(prefix, payload);
       await this.redis.set(key, JSON.stringify(value), 'EX', ttlSeconds);
     } catch {
-      // Игнорируем ошибки кэша — запрос всё равно вернёт данные из БД
+      
     }
   }
 
@@ -76,7 +77,7 @@ export class CacheService implements OnModuleDestroy {
       } while (cursor !== '0');
       if (keys.length) await this.redis.del(...keys);
     } catch {
-      // Игнорируем
+      
     }
   }
 
