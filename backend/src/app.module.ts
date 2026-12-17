@@ -9,6 +9,8 @@ import { Cart } from './entities/cart.entity';
 import { CartItem } from './entities/cart-item.entity';
 import { PromoCode } from './entities/promo-code.entity';
 import { ProductsModule } from './products/products.module';
+import { AuthModule } from './auth/auth.module';
+import { CartModule } from './cart/cart.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { ProductsModule } from './products/products.module';
       }),
     }),
     ProductsModule,
+    AuthModule,
+    CartModule,
   ],
   controllers: [AppController],
   providers: [AppService],
