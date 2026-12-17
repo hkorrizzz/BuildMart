@@ -27,23 +27,31 @@ export const Card = ({id, name, rating, price, category, image}) => {
         );
     }
 
-    const handleAddToCart = () => {
-        const cart = JSON.parse(localStorage.getItem("cart")) || {};
-
-        if (cart[id]) {
-            cart[id].quantity += 1;
-        } else {
-            cart[id] = {
-                id: id,
-                quantity: 1 
-            };
+    const handleAddToCart = async () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.dispatchEvent(new CustomEvent('showToast', { detail: 'Войдите, чтобы добавить в корзину' }));
+            return;
         }
-        localStorage.setItem("cart", JSON.stringify(cart));
-        
-        window.dispatchEvent(new Event('cartUpdated'));
-        window.dispatchEvent(new CustomEvent('showToast', { 
-            detail: `${name} added to cart!` 
-        }));
+        try {
+            const res = await fetch('https://buildmart-api-jftz.onrender.com/api/cart/items', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({ product_id: id, quantity: 1 }),
+            });
+            if (res.ok) {
+                window.dispatchEvent(new Event('cartUpdated'));
+                window.dispatchEvent(new CustomEvent('showToast', { detail: `${name} добавлен в корзину` }));
+            } else {
+                window.dispatchEvent(new CustomEvent('showToast', { detail: 'Ошибка добавления' }));
+            }
+        } catch (err) {
+            console.error(err);
+            window.dispatchEvent(new CustomEvent('showToast', { detail: 'Ошибка сети' }));
+        }
     };
 
     return (
