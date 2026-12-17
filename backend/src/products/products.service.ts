@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { Product } from '../entities/product.entity';
 import { GetProductsDto } from './dto/get-products.dto';
 import { CacheService } from '../cache/cache.service';
+import { NotFoundException } from '@nestjs/common';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 @Injectable()
 export class ProductsService {
@@ -69,5 +72,32 @@ export class ProductsService {
     const result = await this.productRepository.delete(id);
     await this.cacheService.invalidatePrefix('products');
     return result;
+  }
+
+    async create(dto: CreateProductDto) {
+    const product = this.productRepository.create({
+      title: dto.title,
+      description: dto.description,
+      price: dto.price,
+      rating: dto.rating ?? 0,
+      images: dto.images ?? [],
+      stock_quantity: dto.stock_quantity ?? 0,
+      category: dto.category ?? '',
+      features: dto.features ?? {},
+      specifications: dto.specifications ?? [],
+      related_product_ids: dto.related_product_ids ?? [],
+    });
+    const saved = await this.productRepository.save(product);
+    await this.cacheService.invalidatePrefix('products');
+    return saved;
+  }
+
+  async update(id: number, dto: UpdateProductDto) {
+    const product = await this.productRepository.findOneBy({ id });
+    if (!product) throw new NotFoundException('Product not found');
+    Object.assign(product, dto);
+    const saved = await this.productRepository.save(product);
+    await this.cacheService.invalidatePrefix('products');
+    return saved;
   }
 }
