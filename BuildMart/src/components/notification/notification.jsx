@@ -17,7 +17,6 @@ export const Toast = ({ message, isVisible, onClose }) => {
     return (
         <div className="toast-notification">
             <div className="toast-content">
-                <LuCheck className="toast-icon" />
                 <span>{message}</span>
             </div>
             <button className="toast-close" onClick={onClose}>
