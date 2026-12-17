@@ -23,6 +23,18 @@ export class Product {
   @Column({ default: 0 })
   stock_quantity: number;
 
+  @Column({ default: '' })
+  category: string;
+
+  @Column({ type: 'jsonb', default: {} })
+  features: Record<string, string>;
+
+  @Column({ type: 'jsonb', default: [] })
+  specifications: { label: string; value: string }[];
+
+  @Column({ type: 'jsonb', default: [] })
+  related_product_ids: number[];
+
   @CreateDateColumn()
   created_at: Date;
 }
