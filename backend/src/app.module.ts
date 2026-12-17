@@ -11,6 +11,7 @@ import { PromoCode } from './entities/promo-code.entity';
 import { ProductsModule } from './products/products.module';
 import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
+import { CacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { CartModule } from './cart/cart.module';
         synchronize: false,
       }),
     }),
+    CacheModule,
     ProductsModule,
     AuthModule,
     CartModule,
